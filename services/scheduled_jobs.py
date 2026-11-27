@@ -348,7 +348,7 @@ def register_jobs(scheduler: AsyncIOScheduler) -> None:
     #                   max_instances=1, )  # не пересекать запуски
 
     scheduler.add_job(direct_send_pool_job,
-                      trigger=CronTrigger(hour=9, minute=36, timezone=ZoneInfo("Europe/Minsk")),
+                      trigger=CronTrigger(hour=9, minute=0, timezone=ZoneInfo("Europe/Minsk")),
                       # каждый день 9:00 Europe/Minsk
                       id="direct_send_pool_job",
                       kwargs={
@@ -360,13 +360,13 @@ def register_jobs(scheduler: AsyncIOScheduler) -> None:
                       coalesce=True,  # не запускать 10 раз подряд после простоя
                       max_instances=1, )  # не пересекать запуски
 
-    scheduler.add_job(process_scheduled_broadcasts,
-                      "interval", minutes=1,
-                      id="process_scheduled_broadcasts",
-                      replace_existing=True,
-                      max_instances=1,
-                      coalesce=True,
-                      )
+    # scheduler.add_job(process_scheduled_broadcasts,
+    #                   "interval", minutes=1,
+    #                   id="process_scheduled_broadcasts",
+    #                   replace_existing=True,
+    #                   max_instances=1,
+    #                   coalesce=True,
+    #                   )
 
     # scheduler.add_job(direct_send_pool_job,
     #                   "date",
@@ -403,16 +403,16 @@ def register_jobs(scheduler: AsyncIOScheduler) -> None:
     )
     logger.info("✅ send_quizzes_job зарегистрирован (cron 10:00 Europe/Minsk)")
 
-    run_at = datetime.now(ZoneInfo("Europe/Minsk")) + timedelta(minutes=2)
-    scheduler.add_job(
-        send_quizzes_job,
-        trigger="date",
-        run_date=run_at,
-        id="send_quizzes_job_test",
-        replace_existing=True,
-        misfire_grace_time=600,
-    )
-    logger.warning(
-        "🧪 ТЕСТ: send_quizzes_job запланирован на %s (через 2 минуты)",
-        run_at.strftime("%H:%M:%S"),
-    )
+    # run_at = datetime.now(ZoneInfo("Europe/Minsk")) + timedelta(minutes=2)
+    # scheduler.add_job(
+    #     send_quizzes_job,
+    #     trigger="date",
+    #     run_date=run_at,
+    #     id="send_quizzes_job_test",
+    #     replace_existing=True,
+    #     misfire_grace_time=600,
+    # )
+    # logger.warning(
+    #     "🧪 ТЕСТ: send_quizzes_job запланирован на %s (через 2 минуты)",
+    #     run_at.strftime("%H:%M:%S"),
+    # )

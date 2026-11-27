@@ -441,3 +441,18 @@ grep -C 3 "pattern" .   # 3 до и после
 ## Исключить
 --exclude-dir=__pycache__ --exclude-dir=.venv
 --exclude="*.pyc"
+
+
+quiz-miniapp/
+├── .env                  # Секреты (BOT_TOKEN, DATABASE_URL) — не загружать в Git!
+├── requirements.txt      # Список библиотек Python
+├── app/
+│   ├── __init__.py
+│   ├── main.py           # Точка входа FastAPI, эндпоинты и раздача статики
+│   ├── config.py         # Чтение настроек из .env
+│   ├── auth.py           # Ваша функция проверки initData (Depends)
+│   └── database.py       # Подключение к PostgreSQL (asyncpg / SQLAlchemy)
+└── static/               # Всё, что видит пользователь в браузере/Telegram
+    ├── index.html        # Главная страница Mini App
+    ├── style.css         # Стили (адаптированные под цвета темы Telegram)
+    └── app.js            # Логика запросов fetch к вашему API

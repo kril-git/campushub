@@ -57,6 +57,11 @@ class Settings(BaseSettings):
 
     MAX_MESSAGE_LENGTH: int
 
+    # FastAPI
+    API_HOST: str = "127.0.0.1"
+    API_PORT: int = 8000
+    API_LOG_LEVEL: str = "info"
+
     @property
     def DATABASE_URL(self):
         if self.USE_TUNNEL:

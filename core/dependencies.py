@@ -1,5 +1,4 @@
 # dependencies.py
-import asyncio
 from datetime import timedelta, datetime
 from typing import ClassVar, Optional
 from zoneinfo import ZoneInfo
@@ -37,7 +36,11 @@ class AppDependencies:
     # Создаем планировщик, можно указать часовой пояс
     # scheduler: AsyncIOScheduler() = None
     scheduler: ClassVar[Optional[AsyncIOScheduler]] = None
+    # fastapi_app: ClassVar[Optional[uvicorn.Server]] = None  # ← новое поле
+
     tz = ZoneInfo("Europe/Minsk")
+
+    # core/dependencies.py — полный initialize()
 
     @classmethod
     async def initialize(cls):
@@ -47,19 +50,20 @@ class AppDependencies:
 
         logger.info("🔧 Инициализация зависимостей...")
 
+        # ==================== 1. SSH-туннели (только в тесте) ====================
         if settings.USE_TUNNEL:
             cls.tunnel_manager = TunnelManager(
                 ssh_host=settings.DB_HOST_VDS,
                 ssh_user=settings.SSH_USERNAME,
                 ssh_key_path=settings.SSH_PKEY_PATH,
-                ssh_port=settings.SSH_PORT
+                ssh_port=settings.SSH_PORT,
             )
 
             await cls.tunnel_manager.forward_port(
                 name="postgres",
                 local_port=settings.DB_PORT,
                 remote_host="localhost",
-                remote_port=settings.DB_PORT
+                remote_port=settings.DB_PORT,
             )
 
             if settings.USE_REDIS:
@@ -67,7 +71,7 @@ class AppDependencies:
                     name="redis",
                     local_port=settings.REDIS_PORT,
                     remote_host="localhost",
-                    remote_port=settings.REDIS_PORT
+                    remote_port=settings.REDIS_PORT,
                 )
 
             cls.use_tunnel = True
@@ -75,30 +79,36 @@ class AppDependencies:
             cls.tunnel_manager = None
             cls.use_tunnel = False
 
-        # Redis клиент
+        # ==================== 2. Redis клиент ====================
         if settings.TEST_MODE:
-            cls.redis_client = await Redis.from_url(url=
-                                                    f"redis://{settings.get_redis_url}:{str(settings.REDIS_PORT)}/1",
-                                                    decode_responses=True
-                                                    )
+            cls.redis_client = await Redis.from_url(
+                url=f"redis://{settings.get_redis_url}:{str(settings.REDIS_PORT)}/1",
+                decode_responses=True,
+            )
         else:
-            cls.redis_client = await Redis.from_url(url=
-                                                    f"redis://{settings.get_redis_url}:{str(settings.REDIS_PORT)}",
-                                                    decode_responses=True
-                                                    )
+            cls.redis_client = await Redis.from_url(
+                url=f"redis://{settings.get_redis_url}:{str(settings.REDIS_PORT)}",
+                decode_responses=True,
+            )
 
-        # 3. Storage (делегируем в AppStorage)
+        # ==================== 3. Storage ====================
         AppStorage.setup(cls.redis_client)
-        cls.storage = AppStorage.storage  # ← для совместимости
+        cls.storage = AppStorage.storage
 
+        # ==================== 4. Scheduler ====================
         cls.scheduler = AsyncIOScheduler(timezone=cls.tz)
         cls.scheduler.start()
-        print("Scheduler running:", cls.scheduler.running)
-        logger.info(f"Scheduler running: {cls.scheduler.running}")
+        logger.info("Scheduler running: %s", cls.scheduler.running)
         register_jobs(cls.scheduler)
 
+        # ==================== 5. FastAPI (uvicorn) ====================
+
+        # ==================== 6. Флаг инициализации ====================
         cls._initialized = True
-        logger.info(f"✅ Зависимости инициализированы {'(туннель)' if cls.use_tunnel else '(локально)'}")
+        logger.info(
+            "✅ Зависимости инициализированы %s",
+            "(туннель)" if cls.use_tunnel else "(локально)",
+        )
 
     @classmethod
     async def close(cls):

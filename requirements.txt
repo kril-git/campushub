@@ -42,6 +42,10 @@ six==1.17.0
 SQLAlchemy==2.0.44
 sshtunnel==0.4.0
 typing-inspection==0.4.2
-typing_extensions==4.15.0
+typing_extensions==4.16.0
 tzlocal==5.4.4
 yarl==1.22.0
+fastapi==0.165.0
+telegram-init-data==1.1.0
+uvicorn==0.54.0
+
