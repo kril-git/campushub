@@ -401,8 +401,8 @@ def register_jobs(scheduler: AsyncIOScheduler) -> None:
         coalesce=True,
         max_instances=1,
     )
-    logger.info("✅ send_quizzes_job зарегистрирован (cron 10:00 Europe/Minsk)")
-
+    # logger.info("✅ send_quizzes_job зарегистрирован (cron 10:00 Europe/Minsk)")
+    #
     # run_at = datetime.now(ZoneInfo("Europe/Minsk")) + timedelta(minutes=2)
     # scheduler.add_job(
     #     send_quizzes_job,

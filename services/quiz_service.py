@@ -320,9 +320,23 @@ class QuizService:
 
         # Вопросы + ответы
         for q in data["questions"]:
-            question = QuizQuestion(...)
+            question = QuizQuestion(
+                quiz_id=quiz.id,
+                number=q["number"],
+                text=q["text"].strip(),
+                type="single",
+                comment=(q.get("comment") or "").strip() or None,
+            )
             question = await QuizQuestionDAO.add(session=session, data=question)
-            answers = [...]
+            answers = [
+                QuizAnswer(
+                    question_id=question.id,
+                    number=a["number"],
+                    text=a["text"].strip(),
+                    is_correct=a["is_correct"],
+                )
+                for a in q["answers"]
+            ]
             await QuizAnswerDAO.add_many(session=session, data=answers)
 
         logger.info("QuizService.load_from_json: quiz_id=%s, ...", quiz.id)

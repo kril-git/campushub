@@ -32,7 +32,6 @@ async def global_exception_handler(request: Request, exc: Exception):
 class InitDataPayload(BaseModel):
     initData: str
 
-
 class AnswerPayload(BaseModel):
     initData: str
     quiz_id: int

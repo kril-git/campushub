@@ -4,7 +4,7 @@ from aiogram import Router, F, flags, types
 from aiogram.enums import ChatAction
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
-from aiogram.types import Message, CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup
+from aiogram.types import Message, CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 from aiogram.utils.chat_action import ChatActionSender
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
@@ -42,6 +42,17 @@ async def get_users(message: Message):
 
         await message.answer(text=f"Итого зарегистрированною {total} пользователей.\n"
                                   f"Количество chunks {len(chunks)}.")
+
+
+@router.message(Command("app"))
+async def cmd_app(message: Message):
+    kb = InlineKeyboardMarkup(inline_keyboard=[[
+        InlineKeyboardButton(
+            text="Открыть приложение",
+            web_app=WebAppInfo(url="https://app.cio.by")
+        )
+    ]])
+    await message.answer("Тест Mini App:", reply_markup=kb)
 
 
 @router.message(Command(commands="get_person_data_short"), IsAdmin())
@@ -290,7 +301,7 @@ async def on_quiz_click(callback: CallbackQuery):
             reply_markup=InlineKeyboardMarkup(inline_keyboard=[
                 [InlineKeyboardButton(
                     text="🚀 Запустить рассылку",
-                    callback_data=f"admin:quiz:{quiz_id}",   # повторный клик — рассылка
+                    callback_data=f"admin:quiz:{quiz_id}",  # повторный клик — рассылка
                 )],
                 [InlineKeyboardButton(text="⬅️ Назад", callback_data="admin:quizzes")],
             ]),
@@ -357,7 +368,7 @@ async def on_admin_menu(callback: CallbackQuery):
     keyboard = InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="📝 Квизы", callback_data="admin:quizzes")],
         [InlineKeyboardButton(text="📄 Загрузить квиз", callback_data="load_quiz:start")],
-        [InlineKeyboardButton(text="📊 Тест отчёта", callback_data="test_report:28")],
+        [InlineKeyboardButton(text="📊 Тест отчёта", callback_data="test_report_:28")],
         [InlineKeyboardButton(text="🚪 Выход", callback_data="admin:exit")],
 
     ])
@@ -417,6 +428,7 @@ async def on_confirm_send(callback: CallbackQuery):
         ]),
     )
     return
+
 
 @router.callback_query(F.data == "admin:exit")
 async def on_admin_exit(callback: CallbackQuery):
